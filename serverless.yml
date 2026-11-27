@@ -1,0 +1,26 @@
+org: santiagomorales
+service: api-alumnos-rds
+
+provider:
+  name: aws
+  runtime: python3.13
+  region: us-east-1
+  stage: dev
+  memorySize: 1024
+  timeout: 20
+
+  iam:
+    role: arn:aws:iam::${aws:accountId}:role/LabRole
+
+  environment:
+    STAGE: ${sls:stage}
+
+functions:
+  listar:
+    handler: ListarAlumnos.lambda_handler
+    events:
+      - http:
+          path: alumnos/listar
+          method: get
+          cors: true
+          integration: lambda-proxy
